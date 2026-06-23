@@ -1,0 +1,56 @@
+# ── Python ───────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+env/
+evn/
+.venv/
+venv/
+
+# ── Node / Next.js ───────────────────────────────────
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# ── Env files (anywhere) ─────────────────────────────
+.env
+.env.local
+*.env
+!.env.example
+!.env.local.example
+
+# ── Logs ─────────────────────────────────────────────
+*.log
+.next.log
+.python.log
+
+# ── Editor / OS ──────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── Pid / runtime ────────────────────────────────────
+.webapp.pid
+.python.pid
+
+# ── Browser / test artifacts ─────────────────────────
+.playwright-mcp/
+test-results/
+playwright-report/
+
+# ── Generated media (event clips/snapshots) ──────────
+webapp/public/uploads/**
+!webapp/public/uploads/.gitkeep
+
+# ── Legacy / superseded files (kept locally, not committed) ──
+# Original single-file Flask scripts — replaced by detection-service/
+weapon_detection_local.py
+trespassing_detection_local.py
+# Duplicate model weights — canonical copies are in detection-service/models/
+/weapon_detection.pt
+/trespassing_detection.pt
+# Old YOLO training artifacts
+best/
+tier1-topbar.png

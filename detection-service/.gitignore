@@ -1,0 +1,7 @@
+.env
+*.pyc
+__pycache__/
+.python.log
+test-clips/*.mp4
+test-clips/*.avi
+!test-clips/.gitkeep

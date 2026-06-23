@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Shop Surveillance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      color-scheme: light;
+    }
+    body { font-family: var(--font-sans); }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Subtle grid pattern for the login background */
+    .login-bg {
+      background-color: #f6f6f9;
+      background-image:
+        linear-gradient(oklch(0.60 0.012 250 / 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, oklch(0.60 0.012 250 / 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Card entrance */
+    @keyframes card-up {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter { animation: card-up 0.4s cubic-bezier(0,0,0.2,1) both; }
+
+    /* Logo mark pulse */
+    @keyframes logo-pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.65; }
+    }
+    .logo-dot { animation: logo-pulse 2.4s ease-in-out infinite; }
+
+    /* Focus ring */
+    input:focus { outline: none; box-shadow: 0 0 0 3px oklch(0.405 0.185 250 / 0.20); }
+
+    /* Button hover */
+    .btn-primary {
+      background: oklch(0.405 0.185 250);
+      transition: background 100ms ease-out, transform 80ms ease-out;
+    }
+    .btn-primary:hover { background: oklch(0.330 0.185 250); }
+    .btn-primary:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="login-bg min-h-screen flex items-center justify-center p-6">
+
+  <!-- Version tag -->
+  <div class="fixed top-4 right-4 font-mono text-xs text-slate-400 tracking-widest uppercase select-none">
+    MVP · v1.0
+  </div>
+
+  <!-- Login card -->
+  <div class="card-enter w-full max-w-sm">
+
+    <!-- Logo mark -->
+    <div class="mb-10 text-center">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-slate-900 mb-4 relative">
+        <!-- Camera viewfinder icon -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+        <!-- Live dot -->
+        <span class="logo-dot absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white block"></span>
+      </div>
+      <h1 class="text-xl font-semibold text-slate-900 tracking-tight">Shop Surveillance</h1>
+      <p class="text-sm text-slate-500 mt-1">Sign in to your account</p>
+    </div>
+
+    <!-- Form card -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-8" style="box-shadow: 0 4px 12px oklch(0.12 0.02 250 / 0.08), 0 1px 3px oklch(0.12 0.02 250 / 0.06);">
+
+      <form onsubmit="handleSubmit(event)">
+        <!-- Username / Email -->
+        <div class="mb-5">
+          <label for="identifier" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Username or email
+          </label>
+          <input
+            id="identifier"
+            type="text"
+            placeholder="owner@demo.local"
+            autocomplete="username"
+            class="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 transition-colors duration-100"
+            style="border-color: oklch(0.875 0.012 250);"
+          >
+        </div>
+
+        <!-- Password -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+            <!-- No forgot-password link (cut from MVP) -->
+          </div>
+          <div class="relative">
+            <input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              class="w-full h-10 px-3 pr-10 text-sm rounded-lg border bg-slate-50 text-slate-900 placeholder-slate-400 transition-colors duration-100"
+              style="border-color: oklch(0.875 0.012 250);"
+            >
+            <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error state (hidden by default) -->
+        <div id="error-msg" class="hidden mb-4 px-3 py-2.5 rounded-lg text-sm text-red-700 border" style="background: oklch(0.970 0.040 15); border-color: oklch(0.780 0.120 15);">
+          <div class="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Invalid credentials. Check your username and password.
+          </div>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit" id="submit-btn" class="btn-primary w-full h-10 rounded-lg text-sm font-medium text-white flex items-center justify-center gap-2">
+          <span id="btn-text">Sign in</span>
+          <span id="btn-spinner" class="hidden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+            </svg>
+          </span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Role hint for demo -->
+    <div class="mt-6 rounded-lg border p-4 bg-white" style="border-color: oklch(0.875 0.012 250);">
+      <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">Demo accounts</p>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-800 text-slate-100">Admin</span>
+            <span class="font-mono text-xs text-slate-600">admin@demo.local</span>
+          </div>
+          <span class="font-mono text-xs text-slate-400">admin123</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium" style="background: oklch(0.935 0.040 250); color: oklch(0.405 0.185 250);">Owner</span>
+            <span class="font-mono text-xs text-slate-600">owner@demo.local</span>
+          </div>
+          <span class="font-mono text-xs text-slate-400">owner123</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium" style="background: oklch(0.965 0.035 150); color: oklch(0.420 0.160 150);">Employee</span>
+            <span class="font-mono text-xs text-slate-600">emp1@demo.local</span>
+          </div>
+          <span class="font-mono text-xs text-slate-400">emp123</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-slate-400 mt-6">
+      Shop Surveillance System · FYP Demo 2026
+    </p>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const btnText = document.getElementById('btn-text');
+      const btnSpinner = document.getElementById('btn-spinner');
+      const errorMsg = document.getElementById('error-msg');
+
+      btn.disabled = true;
+      btnText.textContent = 'Signing in…';
+      btnSpinner.classList.remove('hidden');
+      errorMsg.classList.add('hidden');
+
+      // Simulate auth check for demo
+      setTimeout(() => {
+        btn.disabled = false;
+        btnText.textContent = 'Sign in';
+        btnSpinner.classList.add('hidden');
+        errorMsg.classList.remove('hidden');
+      }, 1200);
+    }
+  </script>
+</body>
+</html>

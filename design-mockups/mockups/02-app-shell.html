@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Shell — Shop Surveillance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --font-sans: 'DM Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', monospace; }
+    body { font-family: var(--font-sans); }
+    .font-mono { font-family: var(--font-mono) !important; }
+
+    /* ── Dark mode surface tokens ── */
+    .bg-app   { background: oklch(0.120 0.015 250); }
+    .bg-sidebar  { background: oklch(0.100 0.015 250); }
+    .bg-topbar   { background: oklch(0.140 0.015 250); }
+    .bg-surface  { background: oklch(0.160 0.015 250); }
+    .border-app  { border-color: oklch(0.220 0.018 250); }
+    .text-main   { color: oklch(0.960 0.010 250); }
+    .text-muted  { color: oklch(0.580 0.015 250); }
+    .text-subtle { color: oklch(0.380 0.012 250); }
+    .text-accent { color: oklch(0.650 0.185 250); }
+
+    /* ── Sidebar nav ── */
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 12px; border-radius: 6px;
+      font-size: 14px; font-weight: 500;
+      color: oklch(0.580 0.015 250);
+      transition: background 120ms ease-out, color 120ms ease-out;
+      cursor: pointer; user-select: none;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: oklch(0.155 0.018 250); color: oklch(0.860 0.010 250); }
+    .nav-item.active {
+      background: oklch(0.200 0.040 250);
+      color: oklch(0.960 0.010 250);
+    }
+    .nav-item.active .nav-dot { background: oklch(0.650 0.185 250); }
+    .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; flex-shrink: 0; transition: background 120ms; }
+
+    /* ── Sidebar collapse ── */
+    #sidebar { width: 240px; transition: width 200ms cubic-bezier(0.4,0,0.2,1); overflow: hidden; }
+    #sidebar.collapsed { width: 56px; }
+    #sidebar.collapsed .nav-label, #sidebar.collapsed .sidebar-logo-text, #sidebar.collapsed .nav-section-label { display: none; }
+    #sidebar.collapsed .nav-item { justify-content: center; padding: 8px; }
+
+    /* ── Live dot animation ── */
+    @keyframes live-pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)} }
+    .live-dot { animation: live-pulse 2s linear infinite; }
+
+    /* ── Notification badge ── */
+    .notif-badge {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 16px; height: 16px; padding: 0 3px;
+      background: oklch(0.650 0.240 15);
+      border-radius: 999px; font-size: 10px; font-weight: 600;
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: oklch(0.250 0.015 250); border-radius: 2px; }
+  </style>
+</head>
+<body class="bg-app text-main min-h-screen flex flex-col" style="background: oklch(0.120 0.015 250); color: oklch(0.960 0.010 250);">
+
+  <!-- ═══ ROLE SWITCHER (demo only) ═══ -->
+  <div class="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono" style="background: oklch(0.160 0.015 250); border: 1px solid oklch(0.220 0.018 250);">
+    <span style="color: oklch(0.580 0.015 250);">Role:</span>
+    <select id="role-sel" onchange="switchRole()" class="bg-transparent font-mono text-xs focus:outline-none" style="color: oklch(0.650 0.185 250);">
+      <option value="admin">ADMIN</option>
+      <option value="owner" selected>SHOP_OWNER</option>
+      <option value="employee">EMPLOYEE</option>
+    </select>
+  </div>
+
+  <!-- ═══ APP SHELL ═══ -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- ── Sidebar ── -->
+    <aside id="sidebar" class="bg-sidebar flex-shrink-0 flex flex-col h-full border-r" style="background: oklch(0.100 0.015 250); border-color: oklch(0.170 0.015 250);">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-3 px-4 h-14 border-b flex-shrink-0" style="border-color: oklch(0.170 0.015 250);">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="background: oklch(0.200 0.040 250);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.650 0.185 250)" stroke-width="1.5" stroke-linecap="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+        </div>
+        <span class="sidebar-logo-text font-semibold text-sm tracking-tight" style="color: oklch(0.920 0.010 250);">ShopWatch</span>
+      </div>
+
+      <!-- Nav content -->
+      <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-0.5" id="sidebar-nav">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Bottom: user + collapse -->
+      <div class="border-t flex-shrink-0 p-2 space-y-1" style="border-color: oklch(0.170 0.015 250);">
+        <div id="user-row" class="flex items-center gap-3 px-2 py-2 rounded-md cursor-pointer" style="background: transparent;" onmouseover="this.style.background='oklch(0.155 0.018 250)'" onmouseout="this.style.background='transparent'">
+          <div class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-semibold" style="background: oklch(0.200 0.040 250); color: oklch(0.650 0.185 250);">
+            <span id="avatar-initials">SO</span>
+          </div>
+          <div class="flex-1 min-w-0 sidebar-logo-text">
+            <p class="text-xs font-medium truncate" style="color: oklch(0.860 0.010 250);" id="user-name">Shop Owner</p>
+            <p class="text-xs truncate font-mono" style="color: oklch(0.440 0.012 250);" id="user-email">owner@demo.local</p>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.440 0.012 250)" stroke-width="1.5" class="sidebar-logo-text flex-shrink-0">
+            <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+          </svg>
+        </div>
+        <button onclick="toggleSidebar()" class="nav-item w-full">
+          <svg id="collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M13 9l-3 3 3 3"/>
+          </svg>
+          <span class="nav-label text-xs">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main column ── -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- Topbar -->
+      <header class="flex-shrink-0 h-14 flex items-center justify-between px-6 border-b" style="background: oklch(0.140 0.015 250); border-color: oklch(0.220 0.018 250);">
+        <div>
+          <h2 class="text-sm font-semibold" style="color: oklch(0.920 0.010 250);" id="page-title">Dashboard</h2>
+          <p class="text-xs font-mono" style="color: oklch(0.440 0.012 250);">Thursday, 15 May 2026</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Camera status -->
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono" style="background: oklch(0.180 0.050 150); color: oklch(0.520 0.140 150); border: 1px solid oklch(0.280 0.100 150);">
+            <span class="live-dot w-1.5 h-1.5 rounded-full" style="background: oklch(0.620 0.160 150); display: inline-block;"></span>
+            LIVE · 28fps
+          </div>
+
+          <!-- Notification bell -->
+          <button class="relative w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style="color: oklch(0.580 0.015 250);" onmouseover="this.style.background='oklch(0.200 0.015 250)'" onmouseout="this.style.background='transparent'" id="notif-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-badge" id="notif-count">3</span>
+          </button>
+
+          <!-- Avatar -->
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold cursor-pointer" style="background: oklch(0.200 0.040 250); color: oklch(0.650 0.185 250);">
+            <span id="topbar-initials">SO</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content slot -->
+      <main class="flex-1 overflow-y-auto p-6" style="background: oklch(0.120 0.015 250);">
+        <div class="max-w-6xl mx-auto">
+          <!-- Placeholder content -->
+          <div class="rounded-xl p-8 text-center" style="border: 1px dashed oklch(0.250 0.018 250);">
+            <p class="text-sm" style="color: oklch(0.440 0.012 250);">Content area — page content renders here</p>
+            <p class="text-xs mt-1 font-mono" style="color: oklch(0.340 0.012 250);">See other mockup files for page-specific layouts</p>
+          </div>
+
+          <!-- Role nav preview boxes -->
+          <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl p-5" style="background: oklch(0.160 0.015 250); border: 1px solid oklch(0.220 0.018 250);">
+              <div class="text-xs font-mono uppercase tracking-widest mb-3" style="color: oklch(0.440 0.012 250);">Admin nav</div>
+              <div class="space-y-1 text-sm" style="color: oklch(0.720 0.012 250);">
+                <div>→ /admin/users</div>
+                <div>→ /admin/audit</div>
+                <div>→ /dashboard/*</div>
+                <div style="color: oklch(0.440 0.012 250);">(all routes)</div>
+              </div>
+            </div>
+            <div class="rounded-xl p-5" style="background: oklch(0.160 0.015 250); border: 1px solid oklch(0.220 0.018 250);">
+              <div class="text-xs font-mono uppercase tracking-widest mb-3" style="color: oklch(0.440 0.012 250);">Shop Owner nav</div>
+              <div class="space-y-1 text-sm" style="color: oklch(0.720 0.012 250);">
+                <div>→ /dashboard (live)</div>
+                <div>→ /dashboard/events</div>
+                <div>→ /dashboard/recordings</div>
+                <div>→ /dashboard/attendance</div>
+                <div>→ /me/profile</div>
+              </div>
+            </div>
+            <div class="rounded-xl p-5" style="background: oklch(0.160 0.015 250); border: 1px solid oklch(0.220 0.018 250);">
+              <div class="text-xs font-mono uppercase tracking-widest mb-3" style="color: oklch(0.440 0.012 250);">Employee nav</div>
+              <div class="space-y-1 text-sm" style="color: oklch(0.720 0.012 250);">
+                <div>→ /me/attendance</div>
+                <div>→ /me/profile</div>
+                <div>→ /help</div>
+                <div style="color: oklch(0.440 0.012 250);">(no security views)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const roles = {
+      admin: {
+        name: 'Admin User', email: 'admin@demo.local', initials: 'AU',
+        nav: [
+          { label: 'Dashboard', icon: 'grid', href: '#', active: false },
+          { label: 'Live Feed', icon: 'video', href: '#', active: false },
+          { label: 'Events', icon: 'shield-alert', href: '#', active: false },
+          { label: 'Recordings', icon: 'film', href: '#', active: false },
+          { label: 'Attendance', icon: 'clock', href: '#', active: false },
+          { type: 'section', label: 'Admin' },
+          { label: 'Users', icon: 'users', href: '#', active: true },
+          { label: 'Audit Log', icon: 'list', href: '#', active: false },
+          { type: 'section', label: 'Account' },
+          { label: 'Profile', icon: 'user', href: '#', active: false },
+          { label: 'Help', icon: 'help-circle', href: '#', active: false },
+        ]
+      },
+      owner: {
+        name: 'Shop Owner', email: 'owner@demo.local', initials: 'SO',
+        nav: [
+          { label: 'Dashboard', icon: 'grid', href: '#', active: true },
+          { label: 'Events', icon: 'shield-alert', href: '#', active: false },
+          { label: 'Recordings', icon: 'film', href: '#', active: false },
+          { label: 'Attendance', icon: 'clock', href: '#', active: false },
+          { type: 'section', label: 'Account' },
+          { label: 'Profile', icon: 'user', href: '#', active: false },
+          { label: 'Help', icon: 'help-circle', href: '#', active: false },
+        ]
+      },
+      employee: {
+        name: 'Employee One', email: 'emp1@demo.local', initials: 'E1',
+        nav: [
+          { label: 'My Attendance', icon: 'clock', href: '#', active: true },
+          { type: 'section', label: 'Account' },
+          { label: 'Profile', icon: 'user', href: '#', active: false },
+          { label: 'Help', icon: 'help-circle', href: '#', active: false },
+        ]
+      }
+    };
+
+    const icons = {
+      grid: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+      video: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+      'shield-alert': `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+      film: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>`,
+      clock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      users: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      list: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+      user: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      'help-circle': `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    };
+
+    function renderNav(roleKey) {
+      const role = roles[roleKey];
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = '';
+      role.nav.forEach(item => {
+        if (item.type === 'section') {
+          nav.innerHTML += `<div class="nav-section-label px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-widest" style="color: oklch(0.360 0.012 250);">${item.label}</div>`;
+        } else {
+          nav.innerHTML += `<a class="nav-item${item.active ? ' active' : ''}" href="${item.href}">
+            <span class="nav-dot"></span>
+            ${icons[item.icon] || ''}
+            <span class="nav-label">${item.label}</span>
+          </a>`;
+        }
+      });
+      document.getElementById('user-name').textContent = role.name;
+      document.getElementById('user-email').textContent = role.email;
+      document.getElementById('avatar-initials').textContent = role.initials;
+      document.getElementById('topbar-initials').textContent = role.initials;
+      // Employees don't see the notification bell
+      document.getElementById('notif-btn').style.display = roleKey === 'employee' ? 'none' : '';
+    }
+
+    function switchRole() {
+      renderNav(document.getElementById('role-sel').value);
+    }
+
+    let collapsed = false;
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      document.getElementById('sidebar').classList.toggle('collapsed', collapsed);
+    }
+
+    renderNav('owner');
+  </script>
+</body>
+</html>

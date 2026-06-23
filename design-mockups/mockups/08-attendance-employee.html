@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Attendance — Shop Surveillance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --font-sans: 'DM Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', monospace; }
+    body { font-family: var(--font-sans); background: oklch(0.120 0.015 250); color: oklch(0.960 0.010 250); }
+    .font-mono { font-family: var(--font-mono) !important; }
+
+    /* Clock in/out CTA */
+    @keyframes cta-ready {
+      0%,100% { box-shadow: 0 0 0 0 oklch(0.420 0.160 150 / 0.3); }
+      50%      { box-shadow: 0 0 0 8px oklch(0.420 0.160 150 / 0); }
+    }
+    .cta-pulse { animation: cta-ready 3s ease-in-out infinite; }
+
+    .clock-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 16px 40px; border-radius: 12px; font-size: 16px; font-weight: 700;
+      border: none; cursor: pointer; transition: transform 80ms, background 150ms;
+      letter-spacing: -0.01em;
+    }
+    .clock-btn:active { transform: scale(0.97); }
+
+    .clock-in-btn  { background: oklch(0.420 0.160 150); color: white; }
+    .clock-in-btn:hover  { background: oklch(0.360 0.160 150); }
+
+    .clock-out-btn { background: oklch(0.455 0.240 15); color: white; }
+    .clock-out-btn:hover { background: oklch(0.380 0.240 15); }
+
+    /* Attendance history table */
+    table { border-collapse: collapse; width: 100%; }
+    thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: oklch(0.500 0.012 250); background: oklch(0.160 0.015 250); border-bottom: 1px solid oklch(0.220 0.018 250); }
+    tbody tr { border-bottom: 1px solid oklch(0.210 0.015 250); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 11px 16px; font-size: 13px; }
+    tbody tr:hover { background: oklch(0.155 0.016 250); }
+
+    /* Nav */
+    .nav-item { display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:6px;font-size:14px;font-weight:500;color:oklch(0.520 0.015 250);text-decoration:none; }
+    .nav-item.active { background:oklch(0.200 0.040 250);color:oklch(0.960 0.010 250); }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Sidebar (employee) -->
+  <aside class="w-60 flex-shrink-0 h-screen flex flex-col" style="background:oklch(0.100 0.015 250);border-right:1px solid oklch(0.170 0.015 250);">
+    <div class="flex items-center gap-3 px-4 h-14 border-b" style="border-color:oklch(0.170 0.015 250);">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:oklch(0.200 0.040 250);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.650 0.185 250)" stroke-width="1.5" stroke-linecap="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      </div>
+      <span class="font-semibold text-sm" style="color:oklch(0.920 0.010 250);">ShopWatch</span>
+    </div>
+    <nav class="flex-1 py-3 px-2 space-y-0.5">
+      <a class="nav-item active" href="#">My Attendance</a>
+      <a class="nav-item" href="#">Profile</a>
+      <a class="nav-item" href="#">Help</a>
+    </nav>
+    <!-- No notification bell for employee -->
+    <div class="border-t p-2" style="border-color:oklch(0.170 0.015 250);">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-md">
+        <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold" style="background:oklch(0.200 0.040 250);color:oklch(0.650 0.185 250);">AR</div>
+        <div>
+          <p class="text-xs font-medium" style="color:oklch(0.860 0.010 250);">Alice Raza</p>
+          <p class="text-xs font-mono" style="color:oklch(0.440 0.012 250);">emp1@demo.local</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Topbar (no bell for employee) -->
+    <header class="h-14 flex items-center justify-between px-6 border-b flex-shrink-0" style="background:oklch(0.140 0.015 250);border-color:oklch(0.220 0.018 250);">
+      <div>
+        <h1 class="text-sm font-semibold" style="color:oklch(0.920 0.010 250);">My Attendance</h1>
+        <p class="text-xs font-mono" style="color:oklch(0.440 0.012 250);">Thursday, 15 May 2026</p>
+      </div>
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold" style="background:oklch(0.200 0.040 250);color:oklch(0.650 0.185 250);">AR</div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 overflow-y-auto p-6">
+      <div class="max-w-3xl mx-auto space-y-6">
+
+        <!-- Today's status card — the main CTA -->
+        <div class="rounded-2xl p-8 text-center" style="background:oklch(0.160 0.015 250);border:1px solid oklch(0.220 0.018 250);">
+
+          <!-- Current time display -->
+          <div class="font-mono text-4xl font-semibold mb-1 tracking-tight" style="color:oklch(0.920 0.010 250);letter-spacing:-0.03em;" id="clock-display">14:23:41</div>
+          <p class="text-sm mb-6" style="color:oklch(0.560 0.015 250);">Thursday, 15 May 2026 · PKT</p>
+
+          <!-- Status indicator -->
+          <div id="status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-6" style="background:oklch(0.180 0.050 150);color:oklch(0.620 0.160 150);border:1px solid oklch(0.280 0.100 150);">
+            <span style="width:7px;height:7px;border-radius:50%;background:oklch(0.620 0.160 150);display:inline-block;"></span>
+            Clocked in since 09:05
+          </div>
+
+          <!-- Clock action -->
+          <div>
+            <button id="cta-btn" class="clock-btn clock-out-btn cta-pulse" onclick="toggleClock()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span id="cta-label">Clock Out</span>
+            </button>
+          </div>
+
+          <!-- Demo mode label — subtle, as spec requires -->
+          <p class="mt-4 text-xs font-mono" style="color:oklch(0.360 0.012 250);">
+            Facial recognition demo mode — click to simulate
+          </p>
+        </div>
+
+        <!-- Today's record -->
+        <div class="rounded-xl p-5" style="background:oklch(0.160 0.015 250);border:1px solid oklch(0.220 0.018 250);">
+          <h3 class="text-sm font-semibold mb-4">Today's Record</h3>
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider mb-1" style="color:oklch(0.500 0.012 250);font-weight:600;">Clock In</p>
+              <p class="font-mono text-lg font-semibold" style="color:oklch(0.620 0.160 150);">09:05</p>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wider mb-1" style="color:oklch(0.500 0.012 250);font-weight:600;">Clock Out</p>
+              <p class="font-mono text-lg font-semibold" style="color:oklch(0.560 0.015 250);">—</p>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wider mb-1" style="color:oklch(0.500 0.012 250);font-weight:600;">Duration</p>
+              <p class="font-mono text-lg font-semibold" style="color:oklch(0.720 0.012 250);">5h 18m</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance history -->
+        <div>
+          <h3 class="text-sm font-semibold mb-3">This Month</h3>
+          <div class="rounded-xl border overflow-hidden" style="border-color:oklch(0.220 0.018 250);">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Clock In</th>
+                  <th>Clock Out</th>
+                  <th>Hours</th>
+                  <th>Method</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">2026-05-15</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">09:05</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.500 0.012 250);">—</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">5h 18m</td>
+                  <td><span class="font-mono text-xs px-2 py-0.5 rounded" style="background:oklch(0.180 0.050 150);color:oklch(0.620 0.160 150);">Mock</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">2026-05-14</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">10:14</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">17:00</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">6h 46m</td>
+                  <td><span class="font-mono text-xs px-2 py-0.5 rounded" style="background:oklch(0.180 0.050 150);color:oklch(0.620 0.160 150);">Mock</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">2026-05-13</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">08:58</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">17:30</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">8h 32m</td>
+                  <td><span class="font-mono text-xs px-2 py-0.5 rounded" style="background:oklch(0.180 0.050 150);color:oklch(0.620 0.160 150);">Mock</span></td>
+                </tr>
+                <tr style="opacity:0.5;">
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">2026-05-12</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.500 0.012 250);">—</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.500 0.012 250);">—</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.400 0.012 250);">Absent</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">2026-05-09</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">09:02</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.620 0.160 150);">17:15</td>
+                  <td class="font-mono text-xs" style="color:oklch(0.720 0.012 250);">8h 13m</td>
+                  <td><span class="font-mono text-xs px-2 py-0.5 rounded" style="background:oklch(0.180 0.050 150);color:oklch(0.620 0.160 150);">Mock</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Live clock
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock-display').textContent = `${hh}:${mm}:${ss}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Toggle clock state for demo
+    let clockedIn = true;
+    function toggleClock() {
+      clockedIn = !clockedIn;
+      const btn = document.getElementById('cta-btn');
+      const label = document.getElementById('cta-label');
+      const pill = document.getElementById('status-pill');
+      if (clockedIn) {
+        btn.className = 'clock-btn clock-out-btn cta-pulse';
+        label.textContent = 'Clock Out';
+        pill.style.cssText = 'background:oklch(0.180 0.050 150);color:oklch(0.620 0.160 150);border:1px solid oklch(0.280 0.100 150);display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9999px;font-size:14px;font-weight:500;margin-bottom:24px;';
+        pill.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:oklch(0.620 0.160 150);display:inline-block;"></span>Clocked in since 09:05';
+      } else {
+        btn.className = 'clock-btn clock-in-btn';
+        label.textContent = 'Clock In';
+        pill.style.cssText = 'background:oklch(0.190 0.018 250);color:oklch(0.580 0.015 250);border:1px solid oklch(0.270 0.018 250);display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9999px;font-size:14px;font-weight:500;margin-bottom:24px;';
+        pill.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:oklch(0.400 0.012 250);display:inline-block;"></span>Not clocked in today';
+      }
+    }
+  </script>
+</body>
+</html>

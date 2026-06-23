@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create User — Admin — Shop Surveillance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --font-sans: 'DM Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', monospace; }
+    body { font-family: var(--font-sans); background: #f6f6f9; color: oklch(0.140 0.022 250); }
+    .font-mono { font-family: var(--font-mono) !important; }
+
+    /* Form inputs */
+    .field-label { display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:oklch(0.280 0.020 250); }
+    .field-hint  { font-size:11px;color:oklch(0.580 0.015 250);margin-top:4px; }
+    .field-error { font-size:11px;color:oklch(0.455 0.240 15);margin-top:4px; }
+
+    input[type=text], input[type=email], input[type=tel], select {
+      width:100%;height:40px;padding:0 12px;border-radius:8px;
+      border:1px solid oklch(0.875 0.012 250);
+      background:white;color:oklch(0.140 0.022 250);
+      font-family:var(--font-sans);font-size:14px;
+      transition:border-color 100ms, box-shadow 100ms;
+      outline:none;
+    }
+    input:focus, select:focus {
+      border-color:oklch(0.405 0.185 250);
+      box-shadow:0 0 0 3px oklch(0.405 0.185 250 / 0.15);
+    }
+    input.error { border-color:oklch(0.455 0.240 15); }
+    input.error:focus { box-shadow:0 0 0 3px oklch(0.455 0.240 15 / 0.15); }
+
+    /* Success overlay */
+    @keyframes overlay-in { from{opacity:0}to{opacity:1} }
+    @keyframes card-pop { from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)} }
+    #success-overlay { animation: overlay-in 200ms ease-out both; }
+    #success-card { animation: card-pop 250ms cubic-bezier(0,0,0.2,1) both; }
+
+    /* Sidebar */
+    .sidebar { background: oklch(0.100 0.015 250); }
+    .nav-item { display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:6px;font-size:14px;font-weight:500;color:oklch(0.520 0.015 250);text-decoration:none; }
+    .nav-item.active { background:oklch(0.200 0.040 250);color:oklch(0.960 0.010 250); }
+
+    /* Submit btn */
+    .btn-primary { background:oklch(0.405 0.185 250);color:white;transition:background 100ms,transform 80ms; }
+    .btn-primary:hover { background:oklch(0.330 0.185 250); }
+    .btn-primary:active { transform:scale(0.97); }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Sidebar (Admin) -->
+  <aside class="sidebar w-60 flex-shrink-0 h-screen flex flex-col">
+    <div class="flex items-center gap-3 px-4 h-14 border-b" style="border-color:oklch(0.170 0.015 250);">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:oklch(0.200 0.040 250);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.650 0.185 250)" stroke-width="1.5" stroke-linecap="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      </div>
+      <span class="font-semibold text-sm" style="color:oklch(0.920 0.010 250);">ShopWatch</span>
+    </div>
+    <nav class="flex-1 py-3 px-2 space-y-0.5">
+      <a class="nav-item" href="#">Dashboard</a>
+      <a class="nav-item" href="#">Events</a>
+      <a class="nav-item" href="#">Recordings</a>
+      <a class="nav-item" href="#">Attendance</a>
+      <div class="px-3 pt-5 pb-1 text-xs font-semibold uppercase tracking-widest" style="color:oklch(0.360 0.012 250);">Admin</div>
+      <a class="nav-item active" href="09-admin-users.html">Users</a>
+      <a class="nav-item" href="#">Audit Log</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Topbar -->
+    <header class="h-14 flex items-center px-6 bg-white border-b flex-shrink-0" style="border-color:oklch(0.875 0.012 250);">
+      <a href="09-admin-users.html" class="flex items-center gap-1.5 text-sm mr-4" style="color:oklch(0.580 0.015 250);" onmouseover="this.style.color='oklch(0.140 0.022 250)'" onmouseout="this.style.color='oklch(0.580 0.015 250)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Users
+      </a>
+      <div class="h-4 w-px mr-4" style="background:oklch(0.875 0.012 250);"></div>
+      <span class="text-sm font-medium">Create user</span>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 overflow-y-auto p-6">
+      <div class="max-w-2xl mx-auto">
+
+        <div class="mb-6">
+          <h2 class="text-xl font-semibold tracking-tight" style="letter-spacing:-0.02em;">New User</h2>
+          <p class="text-sm mt-1" style="color:oklch(0.580 0.015 250);">A random 10-character password will be generated. Share it with the user out-of-band.</p>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white rounded-xl border p-8 space-y-5" style="border-color:oklch(0.875 0.012 250);">
+
+          <div class="grid grid-cols-2 gap-5">
+            <!-- Full name -->
+            <div class="col-span-2">
+              <label class="field-label" for="fullName">Full name *</label>
+              <input type="text" id="fullName" placeholder="Alice Raza" value="Fatima Aslam">
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label class="field-label" for="email">Email address *</label>
+              <input type="email" id="email" placeholder="user@demo.local" value="fatima@demo.local">
+            </div>
+
+            <!-- Username -->
+            <div>
+              <label class="field-label" for="username">Username *</label>
+              <input type="text" id="username" placeholder="fatima_a" value="fatima_a">
+              <p class="field-hint">3–20 chars, alphanumeric + underscore</p>
+            </div>
+
+            <!-- Role -->
+            <div>
+              <label class="field-label" for="role">Role *</label>
+              <select id="role" onchange="handleRoleChange()">
+                <option value="">Choose role…</option>
+                <option value="SHOP_OWNER">Shop Owner</option>
+                <option value="EMPLOYEE" selected>Employee</option>
+              </select>
+            </div>
+
+            <!-- Employee ID (conditional) -->
+            <div id="emp-id-field">
+              <label class="field-label" for="employeeId">Employee ID *</label>
+              <input type="text" id="employeeId" placeholder="EMP004" value="EMP004">
+              <p class="field-hint">Admin-assigned short ID · unique among employees</p>
+            </div>
+
+            <!-- Phone -->
+            <div class="col-span-2">
+              <label class="field-label" for="phone">Phone <span style="color:oklch(0.580 0.015 250);font-weight:400;">(optional)</span></label>
+              <input type="tel" id="phone" placeholder="+92 300 0000000">
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t" style="border-color:oklch(0.925 0.007 250);margin:20px 0;"></div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-end gap-3">
+            <a href="09-admin-users.html" class="px-4 py-2 rounded-lg text-sm font-medium border" style="border-color:oklch(0.875 0.012 250);color:oklch(0.440 0.018 250);" onmouseover="this.style.background='oklch(0.940 0.010 250)'" onmouseout="this.style.background='transparent'">
+              Cancel
+            </a>
+            <button onclick="handleSubmit()" class="btn-primary px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+              <span id="submit-text">Create user</span>
+              <span id="submit-spinner" class="hidden">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Success overlay -->
+  <div id="success-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-6" style="display:none!important;background:oklch(0.100 0.015 250 / 0.75);backdrop-filter:blur(4px);">
+    <div id="success-card" class="bg-white rounded-2xl w-full max-w-md p-8" style="box-shadow:0 24px 60px oklch(0.12 0.02 250 / 0.20);">
+      <!-- Success icon -->
+      <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6" style="background:oklch(0.965 0.035 150);">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="oklch(0.420 0.160 150)" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+
+      <h3 class="text-xl font-semibold text-center mb-1 tracking-tight" style="letter-spacing:-0.02em;">User created</h3>
+      <p class="text-sm text-center mb-6" style="color:oklch(0.580 0.015 250);">Share the generated password with the user — it won't be shown again.</p>
+
+      <!-- User info summary -->
+      <div class="rounded-xl p-4 mb-5 space-y-2" style="background:oklch(0.958 0.007 250);">
+        <div class="flex justify-between text-sm">
+          <span style="color:oklch(0.580 0.015 250);">Name</span>
+          <span class="font-medium">Fatima Aslam</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color:oklch(0.580 0.015 250);">Email</span>
+          <span class="font-mono text-xs" style="color:oklch(0.440 0.018 250);">fatima@demo.local</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color:oklch(0.580 0.015 250);">Role</span>
+          <span class="px-2 py-0.5 rounded text-xs font-medium" style="background:oklch(0.965 0.035 150);color:oklch(0.420 0.160 150);">Employee</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color:oklch(0.580 0.015 250);">Employee ID</span>
+          <span class="font-mono text-xs">EMP004</span>
+        </div>
+      </div>
+
+      <!-- Generated password reveal -->
+      <div class="rounded-xl border p-4 mb-6" style="border-color:oklch(0.800 0.140 55);background:oklch(0.975 0.040 60);">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider" style="color:oklch(0.520 0.200 55);">Generated password</span>
+          <button onclick="copyPassword()" class="text-xs font-medium" style="color:oklch(0.520 0.200 55);" id="copy-btn">Copy</button>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-lg font-semibold tracking-widest" style="color:oklch(0.280 0.020 250);" id="gen-password">Xk7mN2pQvR</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.520 0.200 55)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <p class="text-xs mt-2" style="color:oklch(0.640 0.180 55);">Store this securely — you cannot retrieve it later</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3">
+        <button onclick="hideSuccess()" class="flex-1 py-2.5 rounded-xl text-sm font-medium border text-center" style="border-color:oklch(0.875 0.012 250);color:oklch(0.440 0.018 250);">
+          Create another
+        </button>
+        <a href="09-admin-users.html" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-center text-white" style="background:oklch(0.405 0.185 250);" onmouseover="this.style.background='oklch(0.330 0.185 250)'" onmouseout="this.style.background='oklch(0.405 0.185 250)'">
+          View users
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleRoleChange() {
+      const role = document.getElementById('role').value;
+      document.getElementById('emp-id-field').style.display = role === 'EMPLOYEE' ? 'block' : 'none';
+    }
+
+    function handleSubmit() {
+      const btn = document.querySelector('.btn-primary');
+      const txt = document.getElementById('submit-text');
+      const spin = document.getElementById('submit-spinner');
+      btn.disabled = true;
+      txt.textContent = 'Creating…';
+      spin.classList.remove('hidden');
+      setTimeout(() => {
+        btn.disabled = false;
+        txt.textContent = 'Create user';
+        spin.classList.add('hidden');
+        const overlay = document.getElementById('success-overlay');
+        overlay.style.removeProperty('display');
+        overlay.style.display = 'flex';
+      }, 900);
+    }
+
+    function hideSuccess() {
+      const overlay = document.getElementById('success-overlay');
+      overlay.style.display = 'none';
+      // Reset form
+      document.getElementById('fullName').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('username').value = '';
+      document.getElementById('phone').value = '';
+    }
+
+    function copyPassword() {
+      const pwd = document.getElementById('gen-password').textContent;
+      navigator.clipboard.writeText(pwd).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 1500);
+      });
+    }
+  </script>
+</body>
+</html>

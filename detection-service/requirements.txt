@@ -1,0 +1,13 @@
+flask==3.0.*
+ultralytics==8.3.*
+supervision==0.24.*
+opencv-python==4.10.*
+python-dotenv==1.0.*
+numpy<2
+requests==2.32.*
+
+# Bundles an ffmpeg binary used by recorder.py to re-encode clips from
+# mp4v (the only codec stock opencv-python writes) to H.264 — required
+# for clips to play in browser <video> tags. No system ffmpeg install
+# needed; this package ships its own.
+imageio-ffmpeg==0.6.*
